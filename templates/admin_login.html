@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Admin Login — Notes & PYQ Hub{% endblock %}
+
+{% block content %}
+<section class="form-card glass-card narrow-card">
+  <div class="form-header">
+    <h1>Admin Sign In</h1>
+    <p>Sign in with your administrator credentials to upload and manage resources.</p>
+  </div>
+
+  <form method="post" action="{{ request.full_path if request.query_string else url_for('admin_login') }}" class="stack-form">
+    <div class="field">
+      <label for="username">Username</label>
+      <input id="username" type="text" name="username" required autocomplete="username" placeholder="Enter admin username" />
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="Enter admin password" />
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary full-width">Sign In</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

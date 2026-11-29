@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Add Subject — Notes & PYQ Hub{% endblock %}
+
+{% block content %}
+<section class="form-card glass-card narrow-card">
+  <div class="form-header">
+    <h1>Add Subject</h1>
+    <p>Create a new subject category for organizing notes and PYQs.</p>
+  </div>
+
+  <form method="post" action="{{ url_for('add_subject') }}" class="stack-form">
+    <div class="field">
+      <label for="name">Subject Name *</label>
+      <input id="name" type="text" name="name" required placeholder="e.g., Software Engineering" />
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label for="code">Subject Code</label>
+        <input id="code" type="text" name="code" placeholder="e.g., BCA503" />
+      </div>
+
+      <div class="field">
+        <label for="semester">Semester / Term</label>
+        <input id="semester" type="text" name="semester" placeholder="e.g., Sem 5" />
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save Subject</button>
+      <a href="{{ url_for('index') }}" class="btn btn-outline">Back to Hub</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

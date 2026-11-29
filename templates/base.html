@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Notes & PYQ Hub{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+  <div class="bg-orb orb-3" aria-hidden="true"></div>
+
+  <header class="glass-nav">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-badge">PYQ</span>
+        <span class="brand-text">Notes &amp; PYQ Hub</span>
+      </a>
+
+      <nav class="nav-actions">
+        <a href="{{ url_for('index') }}" class="btn btn-ghost">Browse</a>
+        {% if is_admin %}
+          <a href="{{ url_for('add_subject') }}" class="btn btn-ghost">+ Subject</a>
+          <a href="{{ url_for('add_resource') }}" class="btn btn-primary">+ Upload Resource</a>
+          <form action="{{ url_for('admin_logout') }}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-outline">Logout</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('admin_login') }}" class="btn btn-outline">Admin Login</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="glass-footer">
+    <div class="container footer-inner">
+      <span>Notes &amp; PYQ Hub &bull; Study Materials &amp; Previous Year Question Papers</span>
+      <span>{% if is_admin %}Admin Mode: {{ admin_name }}{% else %}Student View{% endif %}</span>
+    </div>
+  </footer>
+</body>
+</html>

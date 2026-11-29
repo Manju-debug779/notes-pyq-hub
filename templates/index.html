@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Notes & PYQ Hub — Study Materials & Question Papers{% endblock %}
+
+{% block content %}
+<section class="hero glass-card">
+  <div class="hero-copy">
+    <span class="pill">Student Resource Portal</span>
+    <h1>Find Notes &amp; Previous Year Question Papers Fast</h1>
+    <p>Search by subject, filter by Notes or PYQ and exam year, upvote helpful uploads, and download study files in one place.</p>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-box">
+      <span class="stat-num">{{ stats.total_count or 0 }}</span>
+      <span class="stat-label">Total Uploads</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num">{{ stats.notes_count or 0 }}</span>
+      <span class="stat-label">Notes</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num">{{ stats.pyq_count or 0 }}</span>
+      <span class="stat-label">PYQs</span>
+    </div>
+  </div>
+</section>
+
+<section class="filter-panel glass-card">
+  <form method="get" action="{{ url_for('index') }}" class="filter-grid">
+    <div class="field">
+      <label for="q">Search</label>
+      <input id="q" type="text" name="q" value="{{ filters.q }}" placeholder="Topic, title, subject, or code..." />
+    </div>
+
+    <div class="field">
+      <label for="subject_id">Subject</label>
+      <select id="subject_id" name="subject_id">
+        <option value="">All Subjects</option>
+        {% for s in subjects %}
+          <option value="{{ s.id }}" {% if filters.subject_id == (s.id | string) %}selected{% endif %}>
+            {{ s.name }}{% if s.code %} ({{ s.code }}){% endif %}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="type">Type</label>
+      <select id="type" name="type">
+        <option value="">All Types</option>
+        <option value="Notes" {% if filters.type == 'Notes' %}selected{% endif %}>Notes</option>
+        <option value="PYQ" {% if filters.type == 'PYQ' %}selected{% endif %}>PYQ</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="year">Year</label>
+      <select id="year" name="year">
+        <option value="">All Years</option>
+        {% for y in years %}
+          <option value="{{ y }}" {% if filters.year == (y | string) %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="sort">Sort By</label>
+      <select id="sort" name="sort">
+        <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest First</option>
+        <option value="upvotes" {% if filters.sort == 'upvotes' %}selected{% endif %}>Most Upvoted</option>
+        <option value="oldest" {% if filters.sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+      </select>
+    </div>
+
+    <div class="filter-buttons">
+      <button type="submit" class="btn btn-primary">Apply</button>
+      <a href="{{ url_for('index') }}" class="btn btn-ghost">Reset</a>
+    </div>
+  </form>
+</section>
+
+<section class="resources-section">
+  {% if resources %}
+    <div class="cards-grid">
+      {% for r in resources %}
+        <article class="resource-card glass-card">
+          <div class="card-top">
+            <span class="tag tag-{{ r.resource_type | lower }}">{{ r.resource_type }}</span>
+            <span class="subject-chip">{{ r.subject_name }}{% if r.subject_semester %} &bull; {{ r.subject_semester }}{% endif %}</span>
+          </div>
+
+          <h2 class="card-title">{{ r.title }}</h2>
+          {% if r.description %}
+            <p class="card-desc">{{ r.description }}</p>
+          {% endif %}
+
+          <div class="card-meta">
+            {% if r.year %}<span>Year: <strong>{{ r.year }}</strong></span>{% endif %}
+            <span>File: <strong>{{ r.original_filename }}</strong></span>
+          </div>
+
+          <div class="card-actions">
+            <div class="left-actions">
+              <a href="{{ url_for('serve_file', filename=r.file_path) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline">View</a>
+              <a href="{{ url_for('serve_file', filename=r.file_path, download=1) }}" class="btn btn-sm btn-primary">Download</a>
+            </div>
+
+            <div class="right-actions">
+              <form action="{{ url_for('upvote_resource', resource_id=r.id) }}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-sm btn-upvote" title="Upvote resource">
+                  &#9650; {{ r.upvotes }}
+                </button>
+              </form>
+
+              {% if is_admin %}
+                <form action="{{ url_for('delete_resource', resource_id=r.id) }}" method="post" class="inline-form" onsubmit="return confirm('Delete this resource?');">
+                  <button type="submit" class="btn btn-sm btn-danger" title="Delete resource">Delete</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state glass-card">
+      <h3>No matching notes or PYQs found</h3>
+      <p>Try clearing your filters or search terms.</p>
+      {% if is_admin %}
+        <a href="{{ url_for('add_resource') }}" class="btn btn-primary">Upload First Resource</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

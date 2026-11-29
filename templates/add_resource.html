@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Upload Resource — Notes & PYQ Hub{% endblock %}
+
+{% block content %}
+<section class="form-card glass-card">
+  <div class="form-header">
+    <h1>Upload Notes or PYQ</h1>
+    <p>Add study notes or previous year question papers for students.</p>
+  </div>
+
+  <form method="post" action="{{ url_for('add_resource') }}" enctype="multipart/form-data" class="stack-form">
+    <div class="field">
+      <label for="title">Title *</label>
+      <input id="title" type="text" name="title" required placeholder="e.g., Unit 3 Process Scheduling Notes or Nov 2024 OS PYQ" />
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label for="subject_id">Subject *</label>
+        <select id="subject_id" name="subject_id" required>
+          <option value="">Select Subject</option>
+          {% for s in subjects %}
+            <option value="{{ s.id }}">{{ s.name }}{% if s.code %} ({{ s.code }}){% endif %}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="resource_type">Type *</label>
+        <select id="resource_type" name="resource_type" required>
+          <option value="Notes">Notes</option>
+          <option value="PYQ">PYQ</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label for="year">Exam / Academic Year</label>
+        <input id="year" type="number" name="year" min="1990" max="2099" placeholder="e.g., 2025" />
+      </div>
+
+      <div class="field">
+        <label for="file">File (PDF, Image, DOC, PPT, TXT) *</label>
+        <input id="file" type="file" name="file" required />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="description">Description / Key Topics</label>
+      <textarea id="description" name="description" rows="3" placeholder="Brief summary of chapters, syllabus units, or exam details..."></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Publish Resource</button>
+      <a href="{{ url_for('add_subject') }}" class="btn btn-ghost">Need a New Subject?</a>
+      <a href="{{ url_for('index') }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
